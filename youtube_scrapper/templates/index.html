@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card mt-5">
+            <div class="card-header">
+                <h3 class="text-center mb-0">YouTube Scraper Dashboard</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-center mb-4">
+                    <small>Select an option below to get started</small>
+                </p>
+
+                <div class="text-center">
+                    <h4><i class="bi bi-youtube me-2"></i> Scrape Channel</h4>
+                    <p class="lead">
+                        Enter a YouTube channel URL to get the total number of videos uploaded
+                    </p>
+                    <hr>
+                    <form action="{{ url_for('main.scrape_channel') }}" method="POST" style="display:inline">
+                        <div class="input-group mb-3" style="max-width: 400px; margin: 0 auto">
+                            <input type="text" class="form-control" name="url" placeholder="https://www.youtube.com/channel/..." required>
+                            <button type="submit" class="btn btn-primary" style="min-width: 100px">
+                                <i class="bi bi-arrow-right me-2"></i> Go
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <br>
+
+                <div class="text-center">
+                    <h4><i class="bi bi-film me-2"></i> Scrape Video</h4>
+                    <p class="lead">
+                        Enter a YouTube video URL to get title, details, likes, and comments
+                    </p>
+                    <hr>
+                    <form action="{{ url_for('main.scrape_video') }}" method="POST" style="display:inline">
+                        <div class="input-group mb-3" style="max-width: 400px; margin: 0 auto">
+                            <input type="text" class="form-control" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+                            <button type="submit" class="btn btn-success" style="min-width: 100px">
+                                <i class="bi bi-arrow-right me-2"></i> Go
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <br>
+
+                <div class="text-center">
+                    <h4><i class="bi bi-bar-chart me-2"></i> View Database</h4>
+                    <p class="lead">
+                        Browse stored channels, videos, and comments from the database
+                    </p>
+                    <hr>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-info btn-lg">
+                        <i class="bi bi-database me-2"></i> View Database
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ channel.channel_name }}</h5>
+                <p class="card-text">
+                    <small>Channel URL: <a href="{{ channel.channel_url }}" target="_blank">{{ channel.channel_url }}</a></small>
+                </p>
+                <p class="card-text">
+                    <small>Total Videos: {{ channel.video_count }}</small>
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Videos</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if videos %}
+                    {% for video in videos %}
+                    <div class="d-flex border-b-bottom pb-3 mb-3">
+                        <div class="flex-shrink-0">
+                            {% if video.thumbnail_url %}
+                            <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}" class="img-fluid" style="max-height: 80px;">
+                            {% else %}
+                            <div class="bg-secondary text-white p-3" style="max-height: 80px;">
+                                <i class="bi bi-youtube"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1"><a href="{{ video.url }}" target="_blank">{{ video.title }}</a></h6>
+                            <small class="text-muted">
+                                {{ video.view_count }} views | {{ video.like_count }} likes
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No videos found</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{{ url_for('main.index') }}" class="btn btn-danger">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

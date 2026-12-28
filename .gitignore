@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+venv/
+.env
+*.env
+
+# Flask
+instance/
+.webassets-cache/
+
+# MySQL
+*.cnf
+
+# Logs
+logs/
+
+# Sensitive data
+.env.local
