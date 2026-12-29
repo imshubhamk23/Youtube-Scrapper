@@ -1,8 +1,12 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, Response
 from scraper.youtube_scraper import YouTubeScraper
 from services.database_service import DatabaseService
 from utils.logger import setup_logger
 from config.settings import Config
+import csv
+import json
+from io import StringIO, BytesIO
+from datetime import datetime
 
 main_bp = Blueprint('main', __name__)
 logger = setup_logger('routes')
@@ -143,7 +147,151 @@ def database():
     videos = db_service.get_all_videos()
     return render_template('database.html', channels=channels, videos=videos)
 
-@main_bp.route('/api/channel/<channel_id>/stats')
+
+@main_bp.route('/export/channels')
+def export_channels():
+    """Export channels data as CSV or JSON."""
+    db_service = DatabaseService()
+    export_format = request.args.get('format', 'csv')
+    channels = db_service.get_all_channels()
+
+    if export_format == 'csv':
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['Channel ID', 'Channel Name', 'Channel URL', 'Video Count', 'Created At'])
+        for channel in channels:
+            writer.writerow([
+                channel.channel_id,
+                channel.channel_name,
+                channel.channel_url,
+                channel.video_count,
+                channel.created_at.isoformat() if channel.created_at else ''
+            ])
+        output.seek(0)
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': 'attachment; filename=channels.csv'}
+        )
+    elif export_format == 'json':
+        data = []
+        for channel in channels:
+            data.append({
+                'channel_id': channel.channel_id,
+                'channel_name': channel.channel_name,
+                'channel_url': channel.channel_url,
+                'video_count': channel.video_count,
+                'created_at': channel.created_at.isoformat() if channel.created_at else None
+            })
+        return Response(
+            json.dumps(data, indent=2),
+            mimetype='application/json',
+            headers={'Content-Disposition': 'attachment; filename=channels.json'}
+        )
+    return redirect(url_for('main.database'))
+
+
+@main_bp.route('/export/videos')
+def export_videos():
+    """Export videos data as CSV or JSON."""
+    db_service = DatabaseService()
+    export_format = request.args.get('format', 'csv')
+    videos = db_service.get_all_videos()
+
+    if export_format == 'csv':
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['Video ID', 'Title', 'Channel ID', 'Views', 'Likes', 'URL', 'Duration', 'Upload Date', 'Comment Count'])
+        for video in videos:
+            comment_count = len(video.comments) if video.comments else 0
+            writer.writerow([
+                video.video_id,
+                video.title[:200] if video.title else '',
+                video.channel_id,
+                video.view_count,
+                video.like_count,
+                video.url,
+                video.duration or '',
+                video.upload_date.isoformat() if video.upload_date else '',
+                comment_count
+            ])
+        output.seek(0)
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': 'attachment; filename=videos.csv'}
+        )
+    elif export_format == 'json':
+        data = []
+        for video in videos:
+            comment_count = len(video.comments) if video.comments else 0
+            data.append({
+                'video_id': video.video_id,
+                'title': video.title[:200] if video.title else '',
+                'channel_id': video.channel_id,
+                'view_count': video.view_count,
+                'like_count': video.like_count,
+                'url': video.url,
+                'duration': video.duration or '',
+                'upload_date': video.upload_date.isoformat() if video.upload_date else None,
+                'comment_count': comment_count
+            })
+        return Response(
+            json.dumps(data, indent=2),
+            mimetype='application/json',
+            headers={'Content-Disposition': 'attachment; filename=videos.json'}
+        )
+    return redirect(url_for('main.database'))
+
+
+@main_bp.route('/export/comments')
+def export_comments():
+    """Export comments data as CSV or JSON."""
+    db_service = DatabaseService()
+    export_format = request.args.get('format', 'csv')
+    videos = db_service.get_all_videos()
+    all_comments = []
+
+    for video in videos:
+        comments = video.comments if video.comments else []
+        for comment in comments:
+            all_comments.append({
+                'video_id': video.video_id,
+                'video_title': video.title[:200] if video.title else '',
+                'author_name': comment.author_name,
+                'comment_text': comment.comment_text[:300] if comment.comment_text else '',
+                'like_count': comment.like_count,
+                'published_at': comment.published_at.isoformat() if comment.published_at else None,
+                'created_at': comment.created_at.isoformat() if comment.created_at else None
+            })
+
+    if export_format == 'csv':
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['Video ID', 'Video Title', 'Author Name', 'Comment Text', 'Likes', 'Published At', 'Created At'])
+        for comment in all_comments:
+            writer.writerow([
+                comment['video_id'],
+                comment['video_title'],
+                comment['author_name'],
+                comment['comment_text'],
+                comment['like_count'],
+                comment['published_at'],
+                comment['created_at']
+            ])
+        output.seek(0)
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': 'attachment; filename=comments.csv'}
+        )
+    elif export_format == 'json':
+        return Response(
+            json.dumps(all_comments, indent=2),
+            mimetype='application/json',
+            headers={'Content-Disposition': 'attachment; filename=comments.json'}
+        )
+    return redirect(url_for('main.database'))
 def channel_stats(channel_id):
     db_service = DatabaseService()
     channel = db_service.get_channel_by_id(channel_id)

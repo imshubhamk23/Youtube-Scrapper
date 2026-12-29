@@ -13,6 +13,41 @@
 </div>
 
 <div class="row mb-4">
+    <div class="col-12 text-center">
+        <h2><i class="bi bi-bar-chart me-2"></i> Database Browser</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="{{ url_for('main.export_channels', format='csv') }}" class="btn btn-outline-primary">
+                <i class="bi bi-file-text me-1"></i> Export Channels CSV
+            </a>
+            <a href="{{ url_for('main.export_channels', format='json') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-json me-1"></i> Export Channels JSON
+            </a>
+        </div>
+        <div class="btn-group btn-group-sm ms-3" role="group">
+            <a href="{{ url_for('main.export_videos', format='csv') }}" class="btn btn-outline-primary">
+                <i class="bi bi-file-text me-1"></i> Export Videos CSV
+            </a>
+            <a href="{{ url_for('main.export_videos', format='json') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-json me-1"></i> Export Videos JSON
+            </a>
+        </div>
+        <div class="btn-group btn-group-sm ms-3" role="group">
+            <a href="{{ url_for('main.export_comments', format='csv') }}" class="btn btn-outline-primary">
+                <i class="bi bi-file-text me-1"></i> Export Comments CSV
+            </a>
+            <a href="{{ url_for('main.export_comments', format='json') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-json me-1"></i> Export Comments JSON
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
     <div class="col-md-6">
         <div class="card">
             <div class="card-header bg-dark text-white">
@@ -26,7 +61,8 @@
                             <th>Channel Name</th>
                             <th>Channel ID</th>
                             <th>Video Count</th>
-                            <th>Videos</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -35,7 +71,8 @@
                             <td>{{ channel.channel_name }}</td>
                             <td><code>{{ channel.channel_id }}</code></td>
                             <td>{{ channel.video_count }}</td>
-                            <td><a href="{{ url_for('main.channel_detail', channel_id=channel.channel_id) }}">{{ channel.videos|length }} videos</a></td>
+                            <td>{{ channel.created_at.strftime('%Y-%m-%d') if channel.created_at else 'N/A' }}</td>
+                            <td><a href="{{ url_for('main.channel_detail', channel_id=channel.channel_id) }}" class="btn btn-link btn-sm">View</a></td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -62,16 +99,19 @@
                             <th>Views</th>
                             <th>Likes</th>
                             <th>Comments</th>
+                            <th>URL</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for video in videos %}
                         <tr>
-                            <td>{{ video.title[:60] }}{% if video.title|length > 60 %}...{% endif %}</td>
+                            <td>{{ video.title[:50] }}{% if video.title|length > 50 %}...{% endif %}</td>
                             <td><code>{{ video.video_id }}</code></td>
                             <td>{{ "{:,}".format(video.view_count) if video.view_count else 0 }}</td>
                             <td>{{ "{:,}".format(video.like_count) if video.like_count else 0 }}</td>
-                            <td><a href="{{ url_for('main.video_detail', video_id=video.video_id) }}">{{ video.comments|length }}</a></td>
+                            <td>{{ video.comments|length if video.comments else 0 }}</td>
+                            <td><a href="{{ url_for('main.video_detail', video_id=video.video_id) }}" class="btn btn-link btn-sm" target="_blank">Watch</a></td>
                         </tr>
                         {% endfor %}
                     </tbody>
