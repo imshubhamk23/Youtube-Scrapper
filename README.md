@@ -1,4 +1,4 @@
-# YouTube Scrapper
+# YouTube Scraper
 
 A comprehensive YouTube scraping dashboard built with Python, Flask, and MySQL. Scrape video details, channel statistics, and comments using the YouTube Data API v3, store everything in a relational database, and visualize results through a Bootstrap-powered web interface.
 
@@ -10,6 +10,7 @@ A comprehensive YouTube scraping dashboard built with Python, Flask, and MySQL. 
 - **MySQL Database**: Store channels, videos, and comments with relational schema
 - **Dashboard**: Bootstrap 5 web interface at `localhost:5000`
 - **Database Browser**: Built-in page to browse all stored channels and videos
+- **Export Data**: Export channels, videos, and comments as CSV or JSON files
 - **Logging**: Comprehensive logging throughout the application
 - **Exception Handling**: Robust error handling at every layer
 - **Modular Architecture**: Separated scraper, database service, models, and routes
@@ -18,7 +19,7 @@ A comprehensive YouTube scraping dashboard built with Python, Flask, and MySQL. 
 
 ```
 Youtube-Scrapper/
-├── .env.example                  # Environment configuration template
+├── .env.example                  # Environment configuration template (sanitized - no real credentials)
 ├── .gitignore                    # Git ignore rules
 ├── README.md                     # This file
 ├── requirements.txt              # Python dependencies
@@ -105,6 +106,16 @@ Youtube-Scrapper/
 3. Click into any channel to see its videos
 4. Click into any video to see its comments
 
+### Export Data
+
+1. Click **View Database** to open the database browser
+2. Click the export buttons to download data:
+   - **Export Channels CSV/JSON** - Export all channel records
+   - **Export Videos CSV/JSON** - Export all video records with views, likes, comment counts
+   - **Export Comments CSV/JSON** - Export all comments with video context and author info
+
+3. Files will download automatically in the chosen format
+
 ## API Endpoints
 
 | Endpoint | Method | Description |
@@ -117,6 +128,34 @@ Youtube-Scrapper/
 | `/database` | GET | Database browser (channels & videos) |
 | `/api/channel/<channel_id>/stats` | GET | Channel statistics JSON |
 | `/api/video/<video_id>/comments` | GET | Video comments JSON |
+
+## Export Formats
+
+- **CSV** - Comma-separated values, openable in Excel/Google Sheets
+- **JSON** - JavaScript Object Notation, importable into databases or scripts
+
+### Example CSV Output (channels.csv):
+```
+Channel ID,Channel Name,Channel URL,Video Count,Created At
+UCgnr2Lkl1LZf0IOKRDAoJ2g,Amit Thinks,https://www.youtube.com/c/amittechie,2955,2024-01-15T10:30:00
+```
+
+### Example JSON Output (videos.json):
+```json
+[
+  {
+    "video_id": "dQw4w9WgXcQ",
+    "title": "Rick Astley - Never Gonna Give You Up",
+    "channel_id": "UC123456789",
+    "view_count": 1850789752,
+    "like_count": 19604973,
+    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "duration": "",
+    "upload_date": "2009-10-25T09:51:13",
+    "comment_count": 100
+  }
+]
+```
 
 ## Database Schema
 
