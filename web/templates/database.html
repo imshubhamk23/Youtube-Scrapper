@@ -6,9 +6,11 @@
         <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
         </a>
-        <a href="{{ url_for('main.channel_stats', channel_id=channels[0].channel_id) if channels else '#' }}" class="btn btn-info float-end">
-            Channel Stats API
+        {% if channels %}
+        <a href="{{ url_for('main.channel_detail', channel_id=channels[0].channel_id) }}" class="btn btn-info float-end">
+            <i class="bi bi-bar-chart me-1"></i> Channel Detail
         </a>
+        {% endif %}
     </div>
 </div>
 
